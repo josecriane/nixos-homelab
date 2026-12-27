@@ -45,7 +45,7 @@ controllers:
       main:
         image:
           repository: lscr.io/linuxserver/lidarr
-          tag: "3.1.0"
+          tag: "3.1.6"
         env:
           PUID: "__PUID__"
           PGID: "__PGID__"

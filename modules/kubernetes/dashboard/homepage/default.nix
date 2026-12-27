@@ -13,7 +13,7 @@ let
 
   homepageImage = {
     repository = "ghcr.io/gethomepage/homepage";
-    tag = "v2.6.0";
+    tag = "v2.11.0";
   };
   toolsImage = {
     repository = "alpine/k8s";

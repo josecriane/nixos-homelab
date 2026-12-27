@@ -13,7 +13,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) (
   helpers.mkArrRelease {
     name = "sonarr";
     imageRepo = "lscr.io/linuxserver/sonarr";
-    imageTag = "4.0.16";
+    imageTag = "4.0.20";
     port = 8989;
     configPvc = "sonarr-config";
     apiKeySecret = "sonarr-api-key";
