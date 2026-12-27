@@ -7,7 +7,7 @@ controllers:
       main:
         image:
           repository: docker.io/stirlingtools/stirling-pdf
-          tag: "0.36.5"
+          tag: "3.6.3"
           pullPolicy: IfNotPresent
         env:
           TZ: __TIMEZONE__
@@ -22,7 +22,8 @@ controllers:
           SECURITY_OAUTH2_AUTOCREATEUSER: "true"
           SECURITY_OAUTH2_BLOCKREGISTRATION: "false"
           SYSTEM_DEFAULTLOCALE: es-ES
-          SYSTEM_MAXFILESIZE: "200"
+          SYSTEM_FILEUPLOADLIMIT: 200MB
+          SYSTEM_BACKENDURL: https://pdf.__SUBDOMAIN__.__DOMAIN__
           SYSTEM_GOOGLEVISIBILITY: "false"
           SHOW_SURVEY: "false"
           METRICS_ENABLED: "false"

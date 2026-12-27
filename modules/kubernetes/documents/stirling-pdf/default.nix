@@ -87,7 +87,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.stirling-pdf) {
       slug = "stirling-pdf";
       host = "pdf";
       namespace = ns;
-      redirectPaths = [ "/login/oauth2/code/oidc" ];
+      redirectPaths = [ "/login/oauth2/code/authentik" ];
     }
   ];
 

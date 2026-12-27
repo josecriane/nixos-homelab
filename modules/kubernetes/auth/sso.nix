@@ -302,7 +302,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.authentik) ({
           REDIRECT_URIS_JSON+="]"
 
           # Check if provider already exists
-          PROVIDER_PK=$($CURL -s "$API/providers/oauth2/?search=$APP_NAME+Provider" -H "$AUTH" | $JQ -r '.results[0].pk // empty')
+          PROVIDER_PK=$($CURL -s "$API/providers/oauth2/?search=''${APP_NAME// /+}+Provider" -H "$AUTH" | $JQ -r '.results[0].pk // empty')
 
           if [ -z "$PROVIDER_PK" ]; then
             # Create provider
