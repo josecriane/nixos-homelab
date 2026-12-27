@@ -11,6 +11,7 @@ controllers:
           pullPolicy: IfNotPresent
         env:
           PAPERLESS_URL: https://paperless.__SUBDOMAIN__.__DOMAIN__
+          PAPERLESS_ALLOWED_HOSTS: paperless.extra.svc.cluster.local
           PAPERLESS_TIME_ZONE: __TIMEZONE__
           PAPERLESS_REDIS: redis://localhost:6379
           PAPERLESS_DBENGINE: sqlite
@@ -40,6 +41,9 @@ controllers:
               httpGet:
                 path: /accounts/login/
                 port: 8000
+                httpHeaders:
+                  - name: Host
+                    value: localhost
               initialDelaySeconds: 30
               periodSeconds: 10
               failureThreshold: 60
@@ -50,6 +54,9 @@ controllers:
               httpGet:
                 path: /accounts/login/
                 port: 8000
+                httpHeaders:
+                  - name: Host
+                    value: localhost
               periodSeconds: 30
               timeoutSeconds: 10
               failureThreshold: 5
@@ -60,6 +67,9 @@ controllers:
               httpGet:
                 path: /accounts/login/
                 port: 8000
+                httpHeaders:
+                  - name: Host
+                    value: localhost
               periodSeconds: 15
               timeoutSeconds: 10
               failureThreshold: 5

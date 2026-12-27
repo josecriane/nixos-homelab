@@ -17,6 +17,7 @@ from cryptography.hazmat.backends import default_backend
 BASE_URL = sys.argv[1]
 EMAIL = sys.argv[2]
 PASSWORD = sys.argv[3]
+CLIENT_VERSION = sys.argv[4]
 
 KDF_ITERATIONS = 600000
 
@@ -136,7 +137,7 @@ def api_request(path, data=None, token=None, method=None):
 def form_request(path, data, token=None):
     import urllib.parse
     url = BASE_URL + path
-    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    headers = {"Content-Type": "application/x-www-form-urlencoded", "Bitwarden-Client-Version": CLIENT_VERSION}
     if token:
         headers["Authorization"] = "Bearer " + token
     body = urllib.parse.urlencode(data).encode("utf-8")

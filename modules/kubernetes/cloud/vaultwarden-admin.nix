@@ -150,7 +150,8 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.vaultwarden) ({
         ${python}/bin/python3 ${vaultwardenAdminScript} \
           "http://localhost:8222" \
           "${adminEmail}" \
-          "$USER_PASSWORD"
+          "$USER_PASSWORD" \
+          "${pkgs.bitwarden-cli.version}"
 
         PYTHON_EXIT=$?
         if [ $PYTHON_EXIT -ne 0 ]; then
