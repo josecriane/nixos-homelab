@@ -7,7 +7,7 @@
 
 let
   ns = "authentik";
-  chartVersion = "2026.8.3";
+  chartVersion = "2026.8.7";
 
   runtime = ''
     EXISTING_SECRET=$($KUBECTL get secret authentik -n ${ns} -o jsonpath='{.data.authentik-secret-key}' 2>/dev/null | base64 -d 2>/dev/null || true)

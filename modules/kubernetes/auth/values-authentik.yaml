@@ -6,6 +6,8 @@ authentik:
     workers: 1
 postgresql:
   enabled: true
+  image:
+    tag: 17.11-bookworm
   primary:
     persistence:
       enabled: true
