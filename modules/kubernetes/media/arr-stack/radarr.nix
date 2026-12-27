@@ -13,7 +13,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) (
   helpers.mkArrRelease {
     name = "radarr";
     imageRepo = "lscr.io/linuxserver/radarr";
-    imageTag = "6.0.4";
+    imageTag = "7.1.2";
     port = 7878;
     configPvc = "radarr-config";
     apiKeySecret = "radarr-api-key";
