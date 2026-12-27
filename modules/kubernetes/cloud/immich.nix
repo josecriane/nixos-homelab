@@ -209,10 +209,6 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.immich) ({
 
         create_ingress_route "immich" "${ns}" "$(hostname photos)" "immich-server" "2283"
 
-        # Save credentials to K8s secret
-        store_credentials "${ns}" "immich-local-credentials" \
-          "DB_PASSWORD=$DB_PASSWORD"
-
         print_success "Immich" \
           "URLs:" \
           "  URL: https://$(hostname photos)" \
@@ -337,13 +333,17 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.immich) ({
             .oauth.scope = \"openid email profile\"" "$IMMICH_CONFIG_TMP" > "$IMMICH_CONFIG_NEW_TMP"
 
           # Apply config
-          $KUBECTL exec -n ${ns} deploy/immich-server -- \
-            curl -s -X PUT "http://localhost:2283/api/system-config" \
+          HTTP_CODE=$($KUBECTL exec -i -n ${ns} deploy/immich-server -- \
+            curl -s -o /dev/null -w "%{http_code}" -X PUT "http://localhost:2283/api/system-config" \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $ACCESS_TOKEN" \
-            -d "$(cat "$IMMICH_CONFIG_NEW_TMP")" 2>/dev/null
+            --data-binary @- < "$IMMICH_CONFIG_NEW_TMP" 2>/dev/null || true)
 
           rm -f "$IMMICH_CONFIG_TMP" "$IMMICH_CONFIG_NEW_TMP"
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "ERROR: Immich rejected the OAuth configuration (HTTP $HTTP_CODE)"
+            exit 1
+          fi
           echo "OAuth configured"
         else
           echo "Could not obtain token to configure OAuth"
