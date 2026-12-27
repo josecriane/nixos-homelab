@@ -29,7 +29,7 @@ let
     }) cfg.machines;
   };
 
-  switchboardPkgs = switchboard.packages.${pkgs.system};
+  switchboardPkgs = switchboard.packages.${pkgs.stdenv.hostPlatform.system};
   image = switchboardPkgs.dockerImage;
 
   # Upstream manifest ships with the GHCR image + IfNotPresent so it works
