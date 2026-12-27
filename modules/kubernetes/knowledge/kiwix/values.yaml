@@ -9,7 +9,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/kiwix/kiwix-serve
-          tag: "3.7.0"
+          tag: "4.0.0"
         command: ["sh", "-c"]
         args:
           - |
