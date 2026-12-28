@@ -384,7 +384,8 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.authentik) ({
 
         create_oidc_app "Jellyseerr" "jellyseerr" "jellyseerr" "$JELLYSEERR_CLIENT_SECRET" \
           "https://requests.${domain}" \
-          "https://requests.${domain}/login?provider=authentik&callback=true"
+          "https://requests.${domain}/login" \
+          "https://requests.${domain}/profile/settings/linked-accounts"
 
         create_oidc_app "Immich" "immich" "immich" "$IMMICH_CLIENT_SECRET" \
           "https://photos.${domain}" \

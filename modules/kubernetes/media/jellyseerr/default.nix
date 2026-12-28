@@ -1,5 +1,5 @@
 # Jellyseerr - media requests / Jellyfin companion
-# Declared via bjw-s/app-template Helm library chart. Uses the preview-OIDC
+# Declared via bjw-s/app-template Helm library chart. Uses the preview-new-oidc
 # image which adds native OIDC login support to Jellyseerr. OIDC ConfigMap
 # (jellyseerr-oidc) is mounted optionally and merged into settings.json by
 # the oidc-config init container. A separate systemd service

@@ -25,6 +25,7 @@ controllers:
               echo "No valid settings found, Jellyseerr will create defaults"
               rm -f "$SETTINGS"
             fi
+            chown -R 1000:1000 /app/config
       oidc-config:
         image:
           repository: alpine
@@ -53,8 +54,8 @@ controllers:
     containers:
       main:
         image:
-          repository: fallenbagel/jellyseerr
-          tag: "preview-OIDC"
+          repository: seerr/seerr
+          tag: "preview-new-oidc"
         env:
           TZ: __TIMEZONE__
           TRUST_PROXY: "true"
