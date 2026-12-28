@@ -41,12 +41,14 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
       "k8s-apps.target"
       "arr-credentials-setup.service"
       "jellyfin-setup.service"
+      "jellyfin-config-setup.service"
       "jellyseerr-setup.service"
     ];
     requires = [ "k8s-apps.target" ];
     wants = [
       "arr-credentials-setup.service"
       "jellyfin-setup.service"
+      "jellyfin-config-setup.service"
       "jellyseerr-setup.service"
     ];
     wantedBy = [ "k8s-extras.target" ];
