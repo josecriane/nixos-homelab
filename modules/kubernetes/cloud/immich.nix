@@ -299,7 +299,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.immich) ({
         if [ -z "$ACCESS_TOKEN" ]; then
           echo "Login failed, resetting admin password..."
           ADMIN_PASSWORD=$($OPENSSL rand -base64 16 | tr -dc 'a-zA-Z0-9' | head -c 16)
-          echo "$ADMIN_PASSWORD" | $KUBECTL exec -i -n ${ns} deploy/immich-server -- \
+          { echo "$ADMIN_PASSWORD"; sleep 10; echo n; sleep 8; } | $KUBECTL exec -i -n ${ns} deploy/immich-server -- \
             immich-admin reset-admin-password 2>/dev/null || true
           sleep 3
 
