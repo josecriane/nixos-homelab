@@ -87,21 +87,21 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
           JF_AUTH=$($KUBECTL exec -n ${ns} deploy/jellyfin -- \
             curl -s -X POST "http://localhost:8096/Users/AuthenticateByName" \
             -H "Content-Type: application/json" \
-            -H "X-Emby-Authorization: MediaBrowser Client=\"ArrStack\", Device=\"NixOS\", DeviceId=\"setup\", Version=\"1.0\"" \
+            -H "Authorization: MediaBrowser Client=\"ArrStack\", Device=\"NixOS\", DeviceId=\"setup\", Version=\"1.0\"" \
             -d "{\"Username\":\"$ADMIN_USER\",\"Pw\":\"$ADMIN_PASSWORD\"}" 2>/dev/null || echo "{}")
           JF_TOKEN=$(echo "$JF_AUTH" | $JQ -r '.AccessToken // empty' 2>/dev/null || echo "")
 
           if [ -n "$JF_TOKEN" ]; then
             JELLYFIN_API=$($KUBECTL exec -n ${ns} deploy/jellyfin -- \
-              curl -s "http://localhost:8096/Auth/Keys?api_key=$JF_TOKEN" 2>/dev/null | \
+              curl -s "http://localhost:8096/Auth/Keys?ApiKey=$JF_TOKEN" 2>/dev/null | \
               $JQ -r '.Items[] | select(.AppName == "ArrStack") | .AccessToken' 2>/dev/null || echo "")
 
             if [ -z "$JELLYFIN_API" ]; then
               $KUBECTL exec -n ${ns} deploy/jellyfin -- \
-                curl -s -X POST "http://localhost:8096/Auth/Keys?app=ArrStack&api_key=$JF_TOKEN" 2>/dev/null || true
+                curl -s -X POST "http://localhost:8096/Auth/Keys?app=ArrStack&ApiKey=$JF_TOKEN" 2>/dev/null || true
               sleep 2
               JELLYFIN_API=$($KUBECTL exec -n ${ns} deploy/jellyfin -- \
-                curl -s "http://localhost:8096/Auth/Keys?api_key=$JF_TOKEN" 2>/dev/null | \
+                curl -s "http://localhost:8096/Auth/Keys?ApiKey=$JF_TOKEN" 2>/dev/null | \
                 $JQ -r '.Items[] | select(.AppName == "ArrStack") | .AccessToken' 2>/dev/null || echo "")
             fi
 
@@ -113,7 +113,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
                 curl -s "http://localhost:8096/System/Info/Public" 2>/dev/null | \
                 $JQ -r '.Id // empty' 2>/dev/null || echo "")
               JELLYFIN_LIBRARIES=$($KUBECTL exec -n ${ns} deploy/jellyfin -- \
-                curl -s "http://localhost:8096/Library/VirtualFolders?api_key=$JF_TOKEN" 2>/dev/null | \
+                curl -s "http://localhost:8096/Library/VirtualFolders?ApiKey=$JF_TOKEN" 2>/dev/null | \
                 $JQ '[.[] | {id: .ItemId, name: .Name, enabled: true}]' 2>/dev/null || echo "[]")
             else
               echo "  Jellyfin API key: Error creating"
@@ -326,20 +326,20 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
         # Verify API key is valid before configuring notifications
         if [ -n "$JELLYFIN_API" ]; then
           JF_KEY_TEST=$($KUBECTL exec -n ${ns} deploy/jellyfin -- \
-            curl -s -w "%{http_code}" "http://localhost:8096/System/Info?api_key=$JELLYFIN_API" -o /dev/null 2>/dev/null)
+            curl -s -w "%{http_code}" "http://localhost:8096/System/Info?ApiKey=$JELLYFIN_API" -o /dev/null 2>/dev/null)
           if [ "$JF_KEY_TEST" != "200" ]; then
             echo "  Jellyfin API key invalid (HTTP $JF_KEY_TEST), recreating..."
             JF_TOKEN=$($KUBECTL exec -n ${ns} deploy/jellyfin -- \
               curl -s -X POST "http://localhost:8096/Users/AuthenticateByName" \
               -H "Content-Type: application/json" \
-              -H "X-Emby-Authorization: MediaBrowser Client=\"ArrStack\", Device=\"NixOS\", DeviceId=\"setup\", Version=\"1.0\"" \
+              -H "Authorization: MediaBrowser Client=\"ArrStack\", Device=\"NixOS\", DeviceId=\"setup\", Version=\"1.0\"" \
               -d "{\"Username\":\"$ADMIN_USER\",\"Pw\":\"$ADMIN_PASSWORD\"}" 2>/dev/null | $JQ -r '.AccessToken // empty' 2>/dev/null || echo "")
             if [ -n "$JF_TOKEN" ]; then
               $KUBECTL exec -n ${ns} deploy/jellyfin -- \
-                curl -s -X POST "http://localhost:8096/Auth/Keys?app=ArrStack&api_key=$JF_TOKEN" 2>/dev/null || true
+                curl -s -X POST "http://localhost:8096/Auth/Keys?app=ArrStack&ApiKey=$JF_TOKEN" 2>/dev/null || true
               sleep 2
               JELLYFIN_API=$($KUBECTL exec -n ${ns} deploy/jellyfin -- \
-                curl -s "http://localhost:8096/Auth/Keys?api_key=$JF_TOKEN" 2>/dev/null | \
+                curl -s "http://localhost:8096/Auth/Keys?ApiKey=$JF_TOKEN" 2>/dev/null | \
                 $JQ -r '.Items[] | select(.AppName == "ArrStack") | .AccessToken' 2>/dev/null || echo "")
               echo "  Jellyfin API key: refreshed"
             fi
