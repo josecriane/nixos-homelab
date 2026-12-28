@@ -52,7 +52,7 @@ let
         namespace = "media";
         tier = "apps";
         chart = "oci://ghcr.io/bjw-s-labs/helm/app-template";
-        version = "4.6.1";
+        version = "5.4.0";
         values = {
           defaultPodOptions = {
             automountServiceAccountToken = false;

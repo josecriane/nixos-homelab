@@ -227,7 +227,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.dashboard) {
     namespace = ns;
     tier = "extras";
     chart = "oci://ghcr.io/bjw-s-labs/helm/app-template";
-    version = "4.6.1";
+    version = "5.4.0";
     waitFor = "homepage";
     inherit preInstall;
     ingresses = [
@@ -238,6 +238,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.dashboard) {
       }
     ];
     values = {
+      global.createDefaultServiceAccount = false;
       defaultPodOptions.automountServiceAccountToken = true;
       controllers.homepage = {
         strategy = "Recreate";

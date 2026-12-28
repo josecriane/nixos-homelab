@@ -27,7 +27,7 @@ let
     namespace = ns;
     tier = "extras";
     chart = "oci://ghcr.io/bjw-s-labs/helm/app-template";
-    version = "4.6.1";
+    version = "5.4.0";
     valuesFile = ./values.yaml;
     waitFor = "kiwix-serve";
     ingresses = [
