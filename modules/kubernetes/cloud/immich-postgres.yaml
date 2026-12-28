@@ -5,6 +5,8 @@ metadata:
   namespace: __NAMESPACE__
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: immich-postgres
@@ -15,7 +17,7 @@ spec:
     spec:
       containers:
       - name: postgres
-        image: tensorchord/pgvecto-rs:pg16-v0.2.1
+        image: ghcr.io/immich-app/postgres:16-vectorchord0.4.3-pgvectors0.2.1
         env:
         - name: POSTGRES_USER
           value: "immich"
@@ -37,10 +39,16 @@ spec:
         volumeMounts:
         - name: data
           mountPath: /var/lib/postgresql/data
+        - name: shm
+          mountPath: /dev/shm
       volumes:
       - name: data
         persistentVolumeClaim:
           claimName: immich-postgres
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 128Mi
 ---
 apiVersion: v1
 kind: Service
