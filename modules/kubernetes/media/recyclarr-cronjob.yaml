@@ -16,14 +16,14 @@ spec:
           restartPolicy: Never
           containers:
           - name: recyclarr
-            image: ghcr.io/recyclarr/recyclarr:8
-            command: ["recyclarr", "sync"]
+            image: ghcr.io/recyclarr/recyclarr:9.3.0
+            args: ["recyclarr", "sync"]
             resources:
               requests:
                 cpu: 50m
                 memory: 64Mi
               limits:
-                memory: 256Mi
+                memory: 512Mi
             volumeMounts:
             - name: config
               mountPath: /config/recyclarr.yml

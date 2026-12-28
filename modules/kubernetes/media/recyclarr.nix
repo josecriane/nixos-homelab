@@ -96,6 +96,7 @@ let
         type: movie
       quality_profiles:
         - trash_id: d1d67249d3890e49bc12e275d989a7e9 # HD Bluray + WEB
+          language: any
           upgrade:
             allowed: true
             until_quality: WEB 1080p
@@ -103,6 +104,7 @@ let
           reset_unmatched_scores:
             enabled: true
         - trash_id: 722b624f9af1e492284c4bc842153a38 # Anime
+          language: any
           upgrade:
             allowed: true
             until_quality: WEB 1080p
