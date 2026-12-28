@@ -47,12 +47,8 @@ let
         return 1
       fi
       for _ in $(seq 1 30); do
-        if $KUBECTL get pods -n ${ns} -l app="$app" \
-          -o jsonpath='{.items[0].status.containerStatuses[0].ready}' 2>/dev/null | grep -q true; then
-          return 0
-        fi
-        if $KUBECTL get pods -n ${ns} -l app.kubernetes.io/name="$app" \
-          -o jsonpath='{.items[0].status.containerStatuses[0].ready}' 2>/dev/null | grep -q true; then
+        if $KUBECTL get deploy -n ${ns} "$app" \
+          -o jsonpath='{.status.readyReplicas}' 2>/dev/null | grep -q '^[1-9]'; then
           return 0
         fi
         sleep 5
@@ -84,12 +80,8 @@ let
         return 1
       fi
       for _ in $(seq 1 30); do
-        if $KUBECTL get pods -n ${ns} -l app="$app" \
-          -o jsonpath='{.items[0].status.containerStatuses[0].ready}' 2>/dev/null | grep -q true; then
-          return 0
-        fi
-        if $KUBECTL get pods -n ${ns} -l app.kubernetes.io/name="$app" \
-          -o jsonpath='{.items[0].status.containerStatuses[0].ready}' 2>/dev/null | grep -q true; then
+        if $KUBECTL get deploy -n ${ns} "$app" \
+          -o jsonpath='{.status.readyReplicas}' 2>/dev/null | grep -q '^[1-9]'; then
           return 0
         fi
         sleep 5

@@ -233,8 +233,6 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
               fi
             done
 
-            $CURL -s -X POST "$JELLYFIN_URL/Library/Refresh?ApiKey=$ACCESS_TOKEN" 2>/dev/null || true
-
             ENCODING=$($CURL -s "$JELLYFIN_URL/System/Configuration/encoding?ApiKey=$ACCESS_TOKEN" 2>/dev/null)
             if [ -n "$ENCODING" ]; then
               UPDATED=$(echo "$ENCODING" | $JQ '
@@ -251,7 +249,6 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
                 -H "Content-Type: application/json" -d "$UPDATED" 2>/dev/null || true
               echo "VA-API hardware acceleration configured"
             fi
-            echo "Library scan started"
           fi
         fi
 
@@ -345,6 +342,12 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
               fi
             fi
           fi
+        fi
+
+        if [ -n "''${ACCESS_TOKEN:-}" ]; then
+          $KUBECTL exec -n ${ns} deploy/jellyfin -- \
+            curl -s -X POST "http://localhost:8096/Library/Refresh?ApiKey=$ACCESS_TOKEN" 2>/dev/null || true
+          echo "Library scan started"
         fi
 
         print_success "Jellyfin config" \
