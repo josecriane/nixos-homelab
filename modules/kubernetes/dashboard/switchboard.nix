@@ -310,7 +310,7 @@ in
                 echo "Enforcing preferred-node annotation..."
                 for kind in deployments statefulsets; do
                   $KUBECTL get "$kind" -A -o json 2>/dev/null | $JQ -r \
-                    '.items[] | select(.metadata.annotations["switchboard.io/preferred-node"] != null and .metadata.annotations["switchboard.io/preferred-node"] != "")
+                    '.items[] | select((.metadata.ownerReferences // []) == [] and .metadata.annotations["switchboard.io/preferred-node"] != null and .metadata.annotations["switchboard.io/preferred-node"] != "")
                      | "\(.metadata.namespace) \(.metadata.name) \(.metadata.annotations["switchboard.io/preferred-node"])"' | \
                   while read -r ns name node; do
                     [ -z "$ns" ] && continue
