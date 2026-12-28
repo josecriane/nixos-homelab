@@ -173,7 +173,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
             echo "    Writing Radarr/Sonarr config to settings.json..."
             $KUBECTL scale deploy -n ${ns} jellyseerr --replicas=0 2>/dev/null
             for i in $(seq 1 30); do
-              REMAINING=$($KUBECTL get pods -n ${ns} -l app=jellyseerr --no-headers 2>/dev/null | wc -l)
+              REMAINING=$($KUBECTL get pods -n ${ns} -l app.kubernetes.io/name=jellyseerr --no-headers 2>/dev/null | wc -l)
               [ "$REMAINING" -eq 0 ] && break
               sleep 2
             done
@@ -270,7 +270,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
                 sleep 2
                 $KUBECTL scale deploy -n ${ns} jellyseerr --replicas=0 2>/dev/null
                 for i in $(seq 1 30); do
-                  REMAINING=$($KUBECTL get pods -n ${ns} -l app=jellyseerr --no-headers 2>/dev/null | wc -l)
+                  REMAINING=$($KUBECTL get pods -n ${ns} -l app.kubernetes.io/name=jellyseerr --no-headers 2>/dev/null | wc -l)
                   [ "$REMAINING" -eq 0 ] && break
                   sleep 2
                 done

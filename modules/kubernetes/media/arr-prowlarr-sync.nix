@@ -376,7 +376,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
             echo "  Applying $(wc -l < "$PENDING_SQL") SQL fallback(s) to prowlarr.db..."
             $KUBECTL scale deploy -n ${ns} prowlarr --replicas=0 2>/dev/null
             for i in $(seq 1 30); do
-              REMAINING=$($KUBECTL get pods -n ${ns} -l app=prowlarr --no-headers 2>/dev/null | wc -l)
+              REMAINING=$($KUBECTL get pods -n ${ns} -l app.kubernetes.io/name=prowlarr --no-headers 2>/dev/null | wc -l)
               [ "$REMAINING" -eq 0 ] && break
               sleep 2
             done

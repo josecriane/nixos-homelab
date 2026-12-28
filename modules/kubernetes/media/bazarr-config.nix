@@ -93,7 +93,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
         done
         echo "OK"
         PROVEOF
-                BAZARR_POD=$($KUBECTL get pods -n ${ns} -l app=bazarr -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+                BAZARR_POD=$($KUBECTL get pods -n ${ns} -l app.kubernetes.io/name=bazarr -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
                 if [ -n "$BAZARR_POD" ]; then
                   $KUBECTL cp "$BAZARR_PROVIDERS_TMP" ${ns}/$BAZARR_POD:/tmp/bazarr-providers.sh
                   PROV_RESULT=$($KUBECTL exec -n ${ns} $BAZARR_POD -- sh /tmp/bazarr-providers.sh 2>&1)
@@ -118,19 +118,23 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
                   #!/bin/sh
                   CFG=/config/config/config.yaml
                   [ ! -f "$CFG" ] && echo "FAIL: config not found" && exit 1
+                  BEFORE=$(cat "$CFG")
                   sed -i '/^opensubtitlescom:/,/^[a-z]/{
                     s/^  username: .*/  username: OPENSUBTITLES_USER/
                     s/^  password: .*/  password: OPENSUBTITLES_PASS/
                   }' "$CFG"
+                  [ "$BEFORE" = "$(cat "$CFG")" ] && echo "UNCHANGED" && exit 0
                   echo "OK"
                   OSUBEOF
                             sed -i "s|OPENSUBTITLES_USER|${opensubtitlesUsername}|g" "$BAZARR_OPENSUB_TMP"
                             sed -i "s|OPENSUBTITLES_PASS|$OPENSUB_PASS|g" "$BAZARR_OPENSUB_TMP"
-                            BAZARR_POD=$($KUBECTL get pods -n ${ns} -l app=bazarr -o jsonpath='{.items[0].metadata.name}')
+                            BAZARR_POD=$($KUBECTL get pods -n ${ns} -l app.kubernetes.io/name=bazarr -o jsonpath='{.items[0].metadata.name}')
                             $KUBECTL cp "$BAZARR_OPENSUB_TMP" ${ns}/$BAZARR_POD:/tmp/bazarr-opensub.sh
                             OSUB_RESULT=$($KUBECTL exec -n ${ns} $BAZARR_POD -- sh /tmp/bazarr-opensub.sh 2>&1)
                             rm -f "$BAZARR_OPENSUB_TMP"
-                            if echo "$OSUB_RESULT" | grep -q "OK"; then
+                            if echo "$OSUB_RESULT" | grep -q "UNCHANGED"; then
+                              echo "  OpenSubtitles.com: credentials in sync"
+                            elif echo "$OSUB_RESULT" | grep -q "OK"; then
                               echo "  OpenSubtitles.com: credentials configured"
                               $KUBECTL rollout restart deployment/bazarr -n ${ns}
                               $KUBECTL rollout status deployment/bazarr -n ${ns} --timeout=120s 2>/dev/null || true
@@ -183,7 +187,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
                   sed -i "s|RADARR_HOST|radarr.media.svc.cluster.local|g" "$BAZARR_SETUP_TMP"
                   sed -i "s|RADARR_KEY|$RADARR_API|g" "$BAZARR_SETUP_TMP"
 
-                  BAZARR_POD=$($KUBECTL get pods -n ${ns} -l app=bazarr -o jsonpath='{.items[0].metadata.name}')
+                  BAZARR_POD=$($KUBECTL get pods -n ${ns} -l app.kubernetes.io/name=bazarr -o jsonpath='{.items[0].metadata.name}')
                   $KUBECTL cp "$BAZARR_SETUP_TMP" ${ns}/$BAZARR_POD:/tmp/bazarr-setup.sh
                   BAZARR_RESULT=$($KUBECTL exec -n ${ns} $BAZARR_POD -- sh /tmp/bazarr-setup.sh 2>&1)
                   rm -f "$BAZARR_SETUP_TMP"
@@ -197,7 +201,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) ({
                     # Configure languages and profile via DB (Bazarr API is read-only for these)
                     $KUBECTL scale deploy -n ${ns} bazarr --replicas=0 2>/dev/null
                     for i in $(seq 1 30); do
-                      REMAINING=$($KUBECTL get pods -n ${ns} -l app=bazarr --no-headers 2>/dev/null | wc -l)
+                      REMAINING=$($KUBECTL get pods -n ${ns} -l app.kubernetes.io/name=bazarr --no-headers 2>/dev/null | wc -l)
                       [ "$REMAINING" -eq 0 ] && break
                       sleep 2
                     done
