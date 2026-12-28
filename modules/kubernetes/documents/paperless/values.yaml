@@ -81,8 +81,8 @@ controllers:
             memory: 2Gi
       redis:
         image:
-          repository: docker.io/library/redis
-          tag: "7.4.12-alpine3.22"
+          repository: docker.io/valkey/valkey
+          tag: "9.2.2-alpine"
           pullPolicy: IfNotPresent
         args:
           - --save
