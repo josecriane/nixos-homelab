@@ -7,7 +7,7 @@ spec:
   restartPolicy: Never
   containers:
   - name: migrator
-    image: alpine:3.19
+    image: alpine:3.25
     command: ["sleep", "600"]
     volumeMounts:
     - name: config

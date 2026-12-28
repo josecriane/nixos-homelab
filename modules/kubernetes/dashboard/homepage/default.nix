@@ -17,7 +17,7 @@ let
   };
   toolsImage = {
     repository = "alpine/k8s";
-    tag = "1.35.9";
+    tag = "1.36.8";
   };
   generate = "/template/generate.sh";
 

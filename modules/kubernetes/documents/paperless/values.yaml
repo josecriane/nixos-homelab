@@ -82,7 +82,7 @@ controllers:
       redis:
         image:
           repository: docker.io/library/redis
-          tag: "7.4-alpine"
+          tag: "7.4.12-alpine3.22"
           pullPolicy: IfNotPresent
         args:
           - --save
