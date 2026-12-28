@@ -19,7 +19,7 @@ controllers:
       main:
         image:
           repository: jellyfin/jellyfin
-          tag: "10.11.6"
+          tag: "12.4"
         securityContext:
           privileged: true
         env:

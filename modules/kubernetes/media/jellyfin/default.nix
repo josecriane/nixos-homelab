@@ -105,7 +105,10 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
         secret = "jellyfin-credentials";
         key = "API_KEY";
       };
-      options.enableBlocks = true;
+      options = {
+        enableBlocks = true;
+        version = 2;
+      };
     };
     sort = 10;
   };
@@ -197,16 +200,16 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
 
           AUTH_RESPONSE=$($CURL -s -X POST "$JELLYFIN_URL/Users/AuthenticateByName" \
             -H "Content-Type: application/json" \
-            -H "X-Emby-Authorization: MediaBrowser Client=\"Setup\", Device=\"NixOS\", DeviceId=\"setup\", Version=\"1.0\"" \
+            -H "Authorization: MediaBrowser Client=\"Setup\", Device=\"NixOS\", DeviceId=\"setup\", Version=\"1.0\"" \
             -d "{\"Username\":\"$ADMIN_USER\",\"Pw\":\"$ADMIN_PASSWORD\"}" 2>/dev/null || echo "{}")
           ACCESS_TOKEN=$(echo "$AUTH_RESPONSE" | $JQ -r '.AccessToken // empty' 2>/dev/null || echo "")
 
           if [ -n "$ACCESS_TOKEN" ]; then
-            EXISTING_LIBS=$($CURL -s "$JELLYFIN_URL/Library/VirtualFolders?api_key=$ACCESS_TOKEN" 2>/dev/null)
+            EXISTING_LIBS=$($CURL -s "$JELLYFIN_URL/Library/VirtualFolders?ApiKey=$ACCESS_TOKEN" 2>/dev/null)
 
             for lib_name in ${removedLibraries}; do
               if echo "$EXISTING_LIBS" | grep -q "\"Name\":\"$lib_name\""; then
-                $CURL -s -X DELETE "$JELLYFIN_URL/Library/VirtualFolders?name=$(echo $lib_name | sed 's/ /%20/g')&refreshLibrary=false&api_key=$ACCESS_TOKEN" 2>/dev/null || true
+                $CURL -s -X DELETE "$JELLYFIN_URL/Library/VirtualFolders?name=$(echo $lib_name | sed 's/ /%20/g')&refreshLibrary=false&ApiKey=$ACCESS_TOKEN" 2>/dev/null || true
                 echo "  Library removed: $lib_name"
               fi
             done
@@ -217,22 +220,22 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
               lib_path=$(echo "$lib_entry" | cut -d: -f3)
 
               if ! echo "$EXISTING_LIBS" | grep -q "\"Name\":\"$lib_name\""; then
-                $CURL -s -X POST "$JELLYFIN_URL/Library/VirtualFolders?name=$(echo $lib_name | sed 's/ /%20/g')&collectionType=$lib_type&refreshLibrary=false&api_key=$ACCESS_TOKEN" \
+                $CURL -s -X POST "$JELLYFIN_URL/Library/VirtualFolders?name=$(echo $lib_name | sed 's/ /%20/g')&collectionType=$lib_type&refreshLibrary=false&ApiKey=$ACCESS_TOKEN" \
                   -H "Content-Type: application/json" -d '{"LibraryOptions":{"EnableRealtimeMonitor":true,"EnableInternetProviders":true}}' 2>/dev/null || true
-                $CURL -s -X POST "$JELLYFIN_URL/Library/VirtualFolders/Paths?refreshLibrary=false&api_key=$ACCESS_TOKEN" \
+                $CURL -s -X POST "$JELLYFIN_URL/Library/VirtualFolders/Paths?refreshLibrary=false&ApiKey=$ACCESS_TOKEN" \
                   -H "Content-Type: application/json" -d "{\"Name\":\"$lib_name\",\"Path\":\"$lib_path\"}" 2>/dev/null || true
                 echo "  Library created: $lib_name ($lib_path)"
-                EXISTING_LIBS=$($CURL -s "$JELLYFIN_URL/Library/VirtualFolders?api_key=$ACCESS_TOKEN" 2>/dev/null)
+                EXISTING_LIBS=$($CURL -s "$JELLYFIN_URL/Library/VirtualFolders?ApiKey=$ACCESS_TOKEN" 2>/dev/null)
               elif ! echo "$EXISTING_LIBS" | $JQ -e --arg n "$lib_name" --arg p "$lib_path" '.[] | select(.Name == $n) | .Locations | index($p)' >/dev/null 2>&1; then
-                $CURL -s -X POST "$JELLYFIN_URL/Library/VirtualFolders/Paths?refreshLibrary=false&api_key=$ACCESS_TOKEN" \
+                $CURL -s -X POST "$JELLYFIN_URL/Library/VirtualFolders/Paths?refreshLibrary=false&ApiKey=$ACCESS_TOKEN" \
                   -H "Content-Type: application/json" -d "{\"Name\":\"$lib_name\",\"Path\":\"$lib_path\"}" 2>/dev/null || true
                 echo "  Library path added: $lib_name ($lib_path)"
               fi
             done
 
-            $CURL -s -X POST "$JELLYFIN_URL/Library/Refresh?api_key=$ACCESS_TOKEN" 2>/dev/null || true
+            $CURL -s -X POST "$JELLYFIN_URL/Library/Refresh?ApiKey=$ACCESS_TOKEN" 2>/dev/null || true
 
-            ENCODING=$($CURL -s "$JELLYFIN_URL/System/Configuration/encoding?api_key=$ACCESS_TOKEN" 2>/dev/null)
+            ENCODING=$($CURL -s "$JELLYFIN_URL/System/Configuration/encoding?ApiKey=$ACCESS_TOKEN" 2>/dev/null)
             if [ -n "$ENCODING" ]; then
               UPDATED=$(echo "$ENCODING" | $JQ '
                 .HardwareAccelerationType = "vaapi" |
@@ -244,7 +247,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
                 .EnableDecodingColorDepth10Vp9 = true |
                 .HardwareDecodingCodecs = ["h264","hevc","mpeg2video","vc1","vp9"]
               ')
-              $CURL -s -X POST "$JELLYFIN_URL/System/Configuration/encoding?api_key=$ACCESS_TOKEN" \
+              $CURL -s -X POST "$JELLYFIN_URL/System/Configuration/encoding?ApiKey=$ACCESS_TOKEN" \
                 -H "Content-Type: application/json" -d "$UPDATED" 2>/dev/null || true
               echo "VA-API hardware acceleration configured"
             fi
@@ -266,7 +269,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
               $KUBECTL exec -n ${ns} $JELLYFIN_POD -- mkdir -p /config/plugins/SSO-Auth
               PLUGIN_TMP=$(mktemp -d)
               $CURL -sL -o "$PLUGIN_TMP/sso.zip" \
-                "https://github.com/9p4/jellyfin-plugin-sso/releases/download/v4.0.0.3/sso-authentication_4.0.0.3.zip" || true
+                "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v5.1.1/sso-authentication_5.1.1.zip" || true
 
               if [ -f "$PLUGIN_TMP/sso.zip" ]; then
                 ${pkgs.unzip}/bin/unzip -o "$PLUGIN_TMP/sso.zip" -d "$PLUGIN_TMP/plugin" 2>/dev/null || true
@@ -298,12 +301,12 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
                 if [ -n "$ADMIN_USER" ] && [ -n "$ADMIN_PASSWORD" ]; then
                   AUTH_RESPONSE=$($CURL -s -X POST "http://localhost:18096/Users/AuthenticateByName" \
                     -H "Content-Type: application/json" \
-                    -H "X-Emby-Authorization: MediaBrowser Client=\"SSO-Setup\", Device=\"NixOS\", DeviceId=\"setup\", Version=\"1.0\"" \
+                    -H "Authorization: MediaBrowser Client=\"SSO-Setup\", Device=\"NixOS\", DeviceId=\"setup\", Version=\"1.0\"" \
                     -d "{\"Username\":\"$ADMIN_USER\",\"Pw\":\"$ADMIN_PASSWORD\"}" 2>/dev/null || echo "{}")
                   ACCESS_TOKEN=$(echo "$AUTH_RESPONSE" | $JQ -r '.AccessToken // empty' 2>/dev/null || echo "")
 
                   if [ -n "$ACCESS_TOKEN" ]; then
-                    $CURL -s -X POST "http://localhost:18096/sso/OID/Add/Authentik?api_key=$ACCESS_TOKEN" \
+                    $CURL -s -X POST "http://localhost:18096/sso/OID/Add/Authentik?ApiKey=$ACCESS_TOKEN" \
                       -H "Content-Type: application/json" \
                       -d "{
                         \"oidEndpoint\": \"https://$(hostname auth)/application/o/jellyfin/\",
@@ -333,7 +336,7 @@ lib.mkIf (config.cluster.isBootstrap && config.cluster.services.media) {
           "SplashscreenEnabled": false
         }
         ENDJSON
-                    $CURL -s -X POST "http://localhost:18096/System/Configuration/branding?api_key=$ACCESS_TOKEN" \
+                    $CURL -s -X POST "http://localhost:18096/System/Configuration/branding?ApiKey=$ACCESS_TOKEN" \
                       -H "Content-Type: application/json" -d @"$BRANDING_TMP" 2>/dev/null
                     rm -f "$BRANDING_TMP"
                   fi
